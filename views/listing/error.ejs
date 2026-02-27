@@ -1,0 +1,8 @@
+<% layout("layouts/boilerplate.ejs") %>
+
+<div class="alert alert-danger d-flex align-items-center " role="alert">
+  <svg class="bi flex-shrink-0 me-2" role="img" aria-label="Danger:"><use xlink:href="#exclamation-triangle-fill"/></svg>
+  <div>
+    <p> <%= err.message %></p>
+    <h4><%=err.statusCode %></h4>
+  </div>

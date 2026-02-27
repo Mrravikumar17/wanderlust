@@ -1,0 +1,33 @@
+<% layout("layouts/boilerplate.ejs") %>
+
+
+    <body>
+        <h3 class="mt-3">All listing</h3>
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4 mb-3">
+
+            <% for (let list of allListings) { %>
+
+                <div class="col">
+                    <a href="/listings/<%= list._id %>" class="listing-link">
+
+                        <div class="card listing-card h-100">
+                            <img src="<%= list.image.url %>" class="card-img-top" style="height: 20rem;"
+                                alt="listing-image">
+                                <!-- overlayes -->
+                            <div class="card-img-overlay">wonderLust</div>
+                            <div class="card-body">
+                                <p class="card-text">
+                                    <b>
+                                        <%= list.title %>
+                                    </b><br>
+                                    ₹<%= list.price.toLocaleString("en-IN") %> / night
+                                </p>
+                            </div>
+                        </div>
+
+                    </a>
+                </div>
+                <% } %>
+        </div>
+        
+    </body>

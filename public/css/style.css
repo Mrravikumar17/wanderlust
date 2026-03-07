@@ -115,3 +115,11 @@ body {
     display: flex;
     gap: 2rem;
 }
+
+#map {
+height: 400px;
+width: 100%;
+}
+
+/* popup map  */
+

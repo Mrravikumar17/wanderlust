@@ -8,6 +8,7 @@
       method="post"
       class="needs-validation"
       novalidate
+      enctype="multipart/form-data"
     >
       <div class="mb-3">
         <label for="title" class="form-label">Title</label>
@@ -33,18 +34,19 @@
         >
         <div class="invalid-feedback">Please enter short description!</div>
       </div>
+      <div class="img-preview">
+        <label for="preview">Original Listing Image</label> <br>
+        <img src="<%=originalImageUrl%>" alt="Preview of current image" id="preview" class="img-thumbnail" />
+      </div>
 
       <div class="mb-3">
-        <label for="image" class="form-lable">Image</label>
-
+        <label for="image" class="form-lable">Upload New Image</label>
         <input
-          type="text"
+          type="file"
           name="listing[image]"
-          value="<%=list.image%>"
           class="form-control"
-          required
         />
-        <div class="invalid-feedback">Please enter image URL/Links</div>
+        <div class="invalid-feedback">Upload New Image</div>
       </div>
       <div class="row">
         <div class="mb-3 col-md-4">

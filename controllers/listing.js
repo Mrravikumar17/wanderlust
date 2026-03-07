@@ -1,5 +1,5 @@
 const Listing = require("../models/listining");
-const ExpressError = require("../middleware/ExpressError");
+const maptilerClient = require("../utils/maptiler.js");
 
 module.exports.showListing = async (req, res) => {
     let { id } = req.params;
@@ -8,7 +8,8 @@ module.exports.showListing = async (req, res) => {
       req.flash("error", "Listing you requested for doesn't exists.");
       return res.redirect("/listings");
     }
-    res.render("listing/show.ejs", { list : listing });
+    const coordinates = listing.geometry.coordinates;
+    res.render("listing/show.ejs", { list : listing ,coordinates});
     
 }
 
@@ -18,15 +19,22 @@ module.exports.index = async (req, res) => {
 }
 
 module.exports.renderNewListingForm =  (req, res) => {
+
     res.render("listing/new.ejs");
 }
 
 module.exports.createListing = async (req, res, next) => {
     let url = req.file.path;
     let filename = req.file.filename;
+    let response = await maptilerClient.geocoding.forward(
+    req.body.listing.location,
+    { limit: 1 }
+  );
+
     const newListing = new Listing(req.body.listing);
     newListing.owner = req.user._id;
     newListing.image = {url,filename};
+    newListing.geometry = response.features[0].geometry;
     await newListing.save();
     req.flash("success", "new listing is add successfully!!!");
     res.redirect("/listings");
@@ -36,17 +44,23 @@ module.exports.editListing = async (req, res) => {
     let { id } = req.params;
     const list = await Listing.findById(id);
     console.log(list);
-    res.render("listing/edit.ejs", { list });
+    let originalImageUrl = list.image.url.replace("/upload", "/upload/w_300");
+
+    res.render("listing/edit.ejs", { list, originalImageUrl });
 }
 
 module.exports.updatelisting = async (req, res) => {
     let { id } = req.params;
-    if (!req.body.listing || !req.body) {
-      throw new ExpressError(400, "Bad request");
-      return;
-    }
+    let listing =   await Listing.findByIdAndUpdate(id, { ...req.body.listing });
 
-    await Listing.findByIdAndUpdate(id, { ...req.body.listing });
+    if(req.file) {
+        let url = req.file.path;
+        let filename = req.file.filename;
+        listing.image = {url,filename};
+        await listing.save();
+    }
+  
+   
     req.flash("success", "Updataed successfully!!");
     res.redirect(`/listings/${id}`);
 }

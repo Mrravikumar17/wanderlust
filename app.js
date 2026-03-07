@@ -11,23 +11,28 @@ const listingRouter = require("./routes/listing.js");
 const reviewRouter = require("./routes/review.js");
 const userRouter = require("./routes/user.js");
 const session = require("express-session");
+const MongoStore = require('connect-mongo').default;
 const flash =  require("connect-flash");
 const app = express(); //express calling
 const passport = require("passport");
 const LocalStrategy = require("passport-local");
 const User =  require("./models/User.js");
+const ExpressError = require("./middleware/ExpressError.js");
+const dns = require("dns");
 
+dns.setServers(["1.1.1.1", "8.8.8.8"]);
 
 
 // ================= DATABASE =================
-const MONGO_URL = "mongodb://127.0.0.1:27017/wanderlust";
+// const MONGO_URL = "mongodb://127.0.0.1:27017/wanderlust";
+const MONGO_URL = process.env.ATLASDB_URL;
 
 main()
   .then(() => {
     console.log("db successfully set");
   })
   .catch((err) => {
-    console.log(err);
+    console.error("Error connecting to database:", err);
   });
 
 async function main() {
@@ -44,9 +49,25 @@ app.use(express.urlencoded({ extended: true }));
 app.use(methodOveride("_method"));
 app.use(express.static(path.join(__dirname, "public")));
 
+
+// ================= mongoStore session =================
+const store = MongoStore.create({
+  mongoUrl: MONGO_URL,
+  crypto: {
+    secret: process.env.SECRET_KEY,
+  },
+  touchAfter: 24 * 3600, 
+
+});
+
+
+store.on("error", ()=>{
+  console.log("session store error");
+})
 // ================= SESSION =================
 const sessionOption = {
-    secret : "Mysupersecreat",
+    store,
+    secret : process.env.SECRET_KEY,
     resave : false,
     saveUninitialized : true,
     cookie: {
@@ -56,6 +77,8 @@ const sessionOption = {
     }
 };
 app.use(session(sessionOption));
+
+
 
 // ================= FLASH =================
 app.use(flash());
@@ -69,21 +92,6 @@ passport.serializeUser(User.serializeUser());
 passport.deserializeUser(User.deserializeUser());
 
 
-
-// ================= DEMO USER =================
-// app.get("/demouser" , async (req, res) => {
-
-//   let fakeUser = new User({
-//     email : "abc@gmail.com",
-//     username : "abc123",
-//   });
-//     let newUser = await User.register(fakeUser , "hello");
-//   res.send(newUser);
-// });
-
-app.get("/", (req, res) => {
-  res.send("working root");
-});
 // ================= GLOBAL LOCALS =================
 app.use((req, res, next) => {
   res.locals.success = req.flash("success");
@@ -101,7 +109,7 @@ app.use("/" , userRouter);
 // ================= 404 =================
 
 app.use((req, res, next) => {
-  next(new ExpressError(404, "page not found"));
+  next(new ExpressError(404, "Page Not Found"));
 });
 
 
